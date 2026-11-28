@@ -12,8 +12,15 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check project files
+        run: |
+          pwd
+          ls -la
+          test -f buildozer.spec
+          test -f main.py
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -29,23 +36,21 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip \
-            build-essential \
-            autoconf automake libtool \
-            pkg-config zlib1g-dev \
-            libncurses5-dev libncursesw5-dev \
-            libtinfo6 cmake libffi-dev \
-            libssl-dev
+          sudo apt-get install -y git zip unzip build-essential \
+            autoconf automake libtool pkg-config zlib1g-dev \
+            libncurses5-dev libncursesw5-dev libtinfo6 cmake \
+            libffi-dev libssl-dev
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
       - name: Build APK
-        run: buildozer android debug
+        run: |
+          buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AURALYS-VIP-debug-apk
           path: bin/*.apk
+          if-no-files-found: error
           
